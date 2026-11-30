@@ -4,8 +4,8 @@
  * See the NOTICE file(s) distributed with this work for additional
  * information.
  *
- * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. 
- * If a copy of the MPL was not distributed with this file, 
+ * This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0.
+ * If a copy of the MPL was not distributed with this file,
  * you can obtain one at https://mozilla.org/MPL/2.0/.
  *
  * SPDX-License-Identifier: MPL-2.0
@@ -78,7 +78,8 @@ public abstract class AirZoneBaseThingHandler extends BaseThingHandler {
                 thisBridge);
         if (thisBridge == null) {
             logger.trace("initialize() updating ThingStatus to OFFLINE/CONFIGURATION_PENDING.");
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_PENDING);
+            updateStatus(ThingStatus.OFFLINE);
+            updateStatus(ThingStatusDetail.CONFIGURATION_PENDING);
 
         } else if (thisBridge.getStatus() == ThingStatus.ONLINE) {
             logger.trace("initialize() updating ThingStatus to ONLINE.");
@@ -87,7 +88,8 @@ public abstract class AirZoneBaseThingHandler extends BaseThingHandler {
             updateStatus(ThingStatus.ONLINE);
         } else {
             logger.trace("initialize() updating ThingStatus to OFFLINE/BRIDGE_OFFLINE.");
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.BRIDGE_OFFLINE);
+            updateStatus(ThingStatus.OFFLINE);
+            updateStatus(ThingStatusDetail.BRIDGE_OFFLINE);
         }
         logger.trace("initialize() done.");
     }
@@ -194,11 +196,13 @@ public abstract class AirZoneBaseThingHandler extends BaseThingHandler {
     public void bridgeStatusChanged(ThingStatusInfo info) {
         switch (info.getStatus()) {
             case OFFLINE:
-                updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.BRIDGE_OFFLINE);
+                updateStatus(ThingStatus.OFFLINE);
+                updateStatus(ThingStatusDetail.BRIDGE_OFFLINE);
                 break;
 
             case ONLINE:
-                updateStatus(ThingStatus.ONLINE, ThingStatusDetail.NONE);
+                updateStatus(ThingStatus.ONLINE);
+                updateStatus(ThingStatusDetail.NONE);
                 break;
 
             default:

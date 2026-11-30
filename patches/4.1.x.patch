@@ -10,3 +10,184 @@ index 596c980..bc1b286 100644
  
    <modelVersion>4.0.0</modelVersion>
  
+diff U3 a/src/main/java/com/obones/binding/airzone/internal/handler/AirZoneBaseThingHandler.java b/src/main/java/com/obones/binding/airzone/internal/handler/AirZoneBaseThingHandler.java
+--- a/src/main/java/com/obones/binding/airzone/internal/handler/AirZoneBaseThingHandler.java	Mon Nov 30 14:54:15 2026
++++ b/src/main/java/com/obones/binding/airzone/internal/handler/AirZoneBaseThingHandler.java	Mon Nov 30 14:59:32 2026
+@@ -78,8 +78,7 @@
+                 thisBridge);
+         if (thisBridge == null) {
+             logger.trace("initialize() updating ThingStatus to OFFLINE/CONFIGURATION_PENDING.");
+-            updateStatus(ThingStatus.OFFLINE);
+-            updateStatus(ThingStatusDetail.CONFIGURATION_PENDING);
++            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_PENDING);
+ 
+         } else if (thisBridge.getStatus() == ThingStatus.ONLINE) {
+             logger.trace("initialize() updating ThingStatus to ONLINE.");
+@@ -88,8 +87,7 @@
+             updateStatus(ThingStatus.ONLINE);
+         } else {
+             logger.trace("initialize() updating ThingStatus to OFFLINE/BRIDGE_OFFLINE.");
+-            updateStatus(ThingStatus.OFFLINE);
+-            updateStatus(ThingStatusDetail.BRIDGE_OFFLINE);
++            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.BRIDGE_OFFLINE);
+         }
+         logger.trace("initialize() done.");
+     }
+@@ -196,13 +194,11 @@
+     public void bridgeStatusChanged(ThingStatusInfo info) {
+         switch (info.getStatus()) {
+             case OFFLINE:
+-                updateStatus(ThingStatus.OFFLINE);
+-                updateStatus(ThingStatusDetail.BRIDGE_OFFLINE);
++                updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.BRIDGE_OFFLINE);
+                 break;
+ 
+             case ONLINE:
+-                updateStatus(ThingStatus.ONLINE);
+-                updateStatus(ThingStatusDetail.NONE);
++                updateStatus(ThingStatus.ONLINE, ThingStatusDetail.NONE);
+                 break;
+ 
+             default:
+diff U3 a/src/main/java/com/obones/binding/airzone/internal/handler/AirZoneBindingHandler.java b/src/main/java/com/obones/binding/airzone/internal/handler/AirZoneBindingHandler.java
+--- a/src/main/java/com/obones/binding/airzone/internal/handler/AirZoneBindingHandler.java	Mon Nov 30 14:54:50 2026
++++ b/src/main/java/com/obones/binding/airzone/internal/handler/AirZoneBindingHandler.java	Mon Nov 30 15:00:03 2026
+@@ -113,11 +113,9 @@
+         if (this.isInitialized()) {
+             logger.trace("updateVisibleInformation(): updating thing status.");
+             if (currentNumberOfBridges < 1) {
+-                updateStatus(ThingStatus.ONLINE);
+-                updateStatus(ThingStatusDetail.CONFIGURATION_PENDING, bridgeCountToString());
++                updateStatus(ThingStatus.ONLINE, ThingStatusDetail.CONFIGURATION_PENDING, bridgeCountToString());
+             } else {
+-                updateStatus(ThingStatus.ONLINE, bridgeCountToString());
+-                updateStatus(ThingStatusDetail.NONE);
++                updateStatus(ThingStatus.ONLINE, ThingStatusDetail.NONE, bridgeCountToString());
+             }
+             logger.trace("updateVisibleInformation(): updating all channels.");
+             for (Channel channel : thing.getChannels()) {
+diff U3 a/src/main/java/com/obones/binding/airzone/internal/handler/AirZoneBridgeHandler.java b/src/main/java/com/obones/binding/airzone/internal/handler/AirZoneBridgeHandler.java
+--- a/src/main/java/com/obones/binding/airzone/internal/handler/AirZoneBridgeHandler.java	Mon Nov 30 14:55:09 2026
++++ b/src/main/java/com/obones/binding/airzone/internal/handler/AirZoneBridgeHandler.java	Mon Nov 30 15:00:20 2026
+@@ -279,8 +279,7 @@
+             soc.connect(new InetSocketAddress(airZoneBridgeConfiguration.ipAddress, airZoneBridgeConfiguration.tcpPort), airZoneBridgeConfiguration.timeoutMsecs);
+         } catch (IOException ex) {
+             logger.error("bridgeParamsUpdated(): Bridge ip address {}:{} not reachable with {} timeout: {}.", airZoneBridgeConfiguration.ipAddress, airZoneBridgeConfiguration.tcpPort, airZoneBridgeConfiguration.timeoutMsecs, ex.getMessage());
+-            updateStatus(ThingStatus.OFFLINE);
+-            updateStatus(ThingStatusDetail.COMMUNICATION_ERROR);
++            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.COMMUNICATION_ERROR);
+             return;
+         }
+ 
+diff U3 a/src/main/resources/OH-INF/thing/channels.xml b/src/main/resources/OH-INF/thing/channels.xml
+--- a/src/main/resources/OH-INF/thing/channels.xml	Mon Nov 30 14:53:26 2026
++++ b/src/main/resources/OH-INF/thing/channels.xml	Mon Nov 30 15:00:36 2026
+@@ -47,8 +47,8 @@
+ 		<label>@text/channel-type.airzone.zone.temperature.label</label>
+ 		<category>Temperature</category>
+ 		<tags>
+-			<point>Measurement</point>
+-			<property>Temperature</property>
++			<tag>Measurement</tag>
++			<tag>Temperature</tag>
+ 		</tags>
+ 		<state pattern="%.1f °C" readOnly="true"/>
+ 	</channel-type>
+@@ -58,8 +58,8 @@
+ 		<label>@text/channel-type.airzone.zone.humidity.label</label>
+ 		<category>Humidity</category>
+ 		<tags>
+-			<point>Measurement</point>
+-			<property>Humidity</property>
++			<tag>Measurement</tag>
++			<tag>Humidity</tag>
+ 		</tags>
+ 		<state pattern="%.1f %%" readOnly="true"/>
+ 	</channel-type>
+@@ -69,8 +69,8 @@
+ 		<label>@text/channel-type.airzone.zone.setpoint-temperature.label</label>
+ 		<category>Temperature</category>
+ 		<tags>
+-			<property>Setpoint</property>
+-			<property>Temperature</property>
++			<tag>Setpoint</tag>
++			<tag>Temperature</tag>
+ 		</tags>
+ 		<state min="15" max="30" step="0.5" pattern="%.1f °C" readOnly="false"/>
+ 	</channel-type>
+@@ -81,7 +81,7 @@
+ 		<description>@text/channel-type.airzone.zone.mode.description</description>
+ 		<category>settings</category>
+ 		<tags>
+-			<property>Control</property>
++			<tag>Control</tag>
+ 		</tags>
+ 		<state>
+ 			<options>
+@@ -111,8 +111,8 @@
+ 		<description>@text/channel-type.airzone.zone.speed.description</description>
+ 		<category>Fan</category>
+ 		<tags>
+-			<property>Control</property>
+-			<property>Fan</property>
++			<tag>Control</tag>
++			<tag>Fan</tag>
+ 		</tags>
+ 		<state min="0" max="7"/>
+ 	</channel-type>
+@@ -123,7 +123,7 @@
+ 		<description>@text/channel-type.airzone.zone.stage.description</description>
+ 		<category>settings</category>
+ 		<tags>
+-			<property>Control</property>
++			<tag>Control</tag>
+ 		</tags>
+ 		<state>
+ 			<options>
+@@ -147,7 +147,7 @@
+ 		<description>@text/channel-type.airzone.zone.sleep.description</description>
+ 		<category>time</category>
+ 		<tags>
+-			<property>Control</property>
++			<tag>Control</tag>
+ 		</tags>
+ 		<state>
+ 			<options>
+@@ -180,7 +180,7 @@
+ 		<description>@text/channel-type.airzone.zone.air-quality-mode.description</description>
+ 		<category>carbondioxide</category>
+ 		<tags>
+-			<property>Control</property>
++			<tag>Control</tag>
+ 		</tags>
+ 		<state>
+ 			<options>
+@@ -218,8 +218,8 @@
+ 		<label>[ToBeReplaced]</label>
+ 		<category>carbondioxide</category>
+ 		<tags>
+-			<point>Measurement</point>
+-			<property>AirQuality</property>
++			<tag>Measurement</tag>
++			<tag>AirQuality</tag>
+ 		</tags>
+ 		<state pattern="%.1f %%"/>
+ 	</channel-type>
+@@ -235,7 +235,7 @@
+ 		<label>[ToBeReplaced]</label>
+ 		<category>movecontrol</category>
+ 		<tags>
+-			<property>Control</property>
++			<tag>Control</tag>
+ 		</tags>
+ 		<state min="0" max="3"/>
+ 	</channel-type>
+@@ -245,7 +245,7 @@
+ 		<label>@text/channel-type.airzone.zone.eco-adapt.label</label>
+ 		<category>price</category>
+ 		<tags>
+-			<property>Control</property>
++			<tag>Control</tag>
+ 		</tags>
+ 		<state>
+ 			<options>
