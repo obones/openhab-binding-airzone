@@ -295,20 +295,25 @@ public class AirZoneBridgeHandler extends BaseBridgeHandler {
     // Continuous synchronization methods
 
     private synchronized void refreshSchedulerJob() {
-        logger.debug("refreshSchedulerJob() initiated by {} starting cycle {}.", Thread.currentThread(),
-                refreshCounter);
+        try {
+            logger.debug("refreshSchedulerJob() initiated by {} starting cycle {}.", Thread.currentThread(),
+                    refreshCounter);
 
-        apiManager.fetchStatus();
+            apiManager.fetchStatus();
 
-        doDiscovery();
+            doDiscovery();
 
-        refreshProperties();
+            refreshProperties();
 
-        syncChannelsWithProducts();
+            syncChannelsWithProducts();
 
-        logger.debug("refreshSchedulerJob() initiated by {} finished cycle {}.", Thread.currentThread(),
-                refreshCounter);
-        refreshCounter++;
+            logger.debug("refreshSchedulerJob() initiated by {} finished cycle {}.", Thread.currentThread(),
+                    refreshCounter);
+            refreshCounter++;
+        } catch (Throwable th) {
+            // we MUST catch any throwable or future executions of the scheduled task would be suppressed
+            logger.error("Exception while updating things", th);
+        }
     }
 
     @SuppressWarnings("null") // unexplainable warning on discoveryService despite null check right before the call
